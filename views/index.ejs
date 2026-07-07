@@ -6,15 +6,16 @@
   </head>
   <body>
     <form action="/" method="post">
-      <label>タスクの追加
-        <input required type="text" name="add" placeholder="何をする?"/>
-      </label>
-      <input type="submit" value="追加"/>
-    </form>
-    <ul>
-      <% todos.forEach((todo) => { %>
-        <li><span><%= todo.content %></span></li>
-      <% }); %>
-    </ul>
+  <label>タスクの追加</label>
+  <input required type="text" name="add" placeholder="何をする？"/>
+  <input type="submit" value="追加"/>
+</form>
+
+<ul>
+  <% for(let todo of todos){ %>
+    <li><span><%= todo %></span></li>
+  <% } %>
+</ul>
+
   </body>
 </html>
