@@ -1,16 +1,39 @@
 const express = require('express');
 const router = express.Router();
+const mysql = require('mysql');
 
-let todos = [];
+const connection = mysql.createConnection({
+  host: 'localhost',
+  user: 'root',
+  password: 'password',
+  database: 'todo_app'
+});
 
 router.get('/', (req, res) => {
-  res.render('index', { title: 'ToDo App', todos: todos });
+  connection.query(
+    'select * from tasks;',
+    (error, results) => {
+      console.log(error);
+
+      res.render('index', {
+        title: 'ToDo App',
+        todos: results
+      });
+    }
+  );
 });
 
 router.post('/', (req, res) => {
   const todo = req.body.add;
-  todos.push(todo);
-  res.redirect('/');
+
+  connection.query(
+    `insert into tasks (user_id, content)
+     values (1, '${todo}');`,
+    (error, results) => {
+      console.log(error);
+      res.redirect('/');
+    }
+  );
 });
 
 module.exports = router;
