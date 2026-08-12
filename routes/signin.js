@@ -2,15 +2,18 @@ const express = require('express');
 const router = express.Router();
 const knex = require("../db/knex");
 
-// サインイン画面を表示する
 router.get('/', function (req, res, next) {
+  const userId = req.session.userid;
+  const isAuth = Boolean(userId);
   res.render("signin", {
     title: "Sign in",
+    isAuth: isAuth,
   });
 });
 
-// ログイン判定とセッション保存を行う
 router.post('/', function (req, res, next) {
+  const userId = req.session.userid;
+  const isAuth = Boolean(userId);
   const username = req.body.username;
   const password = req.body.password;
 
@@ -25,9 +28,10 @@ router.post('/', function (req, res, next) {
         res.render("signin", {
           title: "Sign in",
           errorMessage: ["ユーザが見つかりません"],
+          isAuth: isAuth,
         });
       } else {
-        req.session.userid = results[0].id; // ユーザーIDをセッションに保存
+        req.session.userid = results[0].id;
         res.redirect('/');
       }
     })
@@ -36,6 +40,7 @@ router.post('/', function (req, res, next) {
       res.render("signin", {
         title: "Sign in",
         errorMessage: [err.sqlMessage],
+        isAuth: isAuth,
       });
     });
 });
