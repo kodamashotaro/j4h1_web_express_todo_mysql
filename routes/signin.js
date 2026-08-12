@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const knex = require("../db/knex");
+const bcrypt = require("bcrypt"); // ← 暗号化ツールを読み込み
 
 router.get('/', function (req, res, next) {
   const userId = req.session.userid;
@@ -19,20 +20,26 @@ router.post('/', function (req, res, next) {
 
   knex("users")
     .where({
-      name: username,
-      password: password,
+      name: username, // ← パスワードでの検索を削除（名前だけで探す）
     })
     .select("*")
-    .then((results) => {
+    .then(async function (results) { // ← async を追加
       if (results.length === 0) {
         res.render("signin", {
           title: "Sign in",
           errorMessage: ["ユーザが見つかりません"],
           isAuth: isAuth,
         });
-      } else {
+      // ▼ 入力されたパスワードと、DB内の暗号化パスワードを比較する ▼
+      } else if (await bcrypt.compare(password, results[0].password)) { 
         req.session.userid = results[0].id;
         res.redirect('/');
+      } else {
+        res.render("signin", {
+          title: "Sign in",
+          errorMessage: ["ユーザが見つかりません"],
+          isAuth: isAuth,
+        });
       }
     })
     .catch(function (err) {
