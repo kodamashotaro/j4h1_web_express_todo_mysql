@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const knex = require("../db/knex");
-const bcrypt = require("bcrypt"); // ← 暗号化ツールを読み込み
+const passport = require("passport");
 
 router.get('/', function (req, res, next) {
   const userId = req.session.userid;
@@ -12,44 +11,10 @@ router.get('/', function (req, res, next) {
   });
 });
 
-router.post('/', function (req, res, next) {
-  const userId = req.session.userid;
-  const isAuth = Boolean(userId);
-  const username = req.body.username;
-  const password = req.body.password;
-
-  knex("users")
-    .where({
-      name: username, // ← パスワードでの検索を削除（名前だけで探す）
-    })
-    .select("*")
-    .then(async function (results) { // ← async を追加
-      if (results.length === 0) {
-        res.render("signin", {
-          title: "Sign in",
-          errorMessage: ["ユーザが見つかりません"],
-          isAuth: isAuth,
-        });
-      // ▼ 入力されたパスワードと、DB内の暗号化パスワードを比較する ▼
-      } else if (await bcrypt.compare(password, results[0].password)) { 
-        req.session.userid = results[0].id;
-        res.redirect('/');
-      } else {
-        res.render("signin", {
-          title: "Sign in",
-          errorMessage: ["ユーザが見つかりません"],
-          isAuth: isAuth,
-        });
-      }
-    })
-    .catch(function (err) {
-      console.error(err);
-      res.render("signin", {
-        title: "Sign in",
-        errorMessage: [err.sqlMessage],
-        isAuth: isAuth,
-      });
-    });
-});
+router.post('/', passport.authenticate('local', {
+  successRedirect: '/',
+  failureRedirect: '/signin',
+  failureFlash: false, // ← true から false に変更
+}));
 
 module.exports = router;
