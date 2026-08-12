@@ -3,11 +3,20 @@ var express = require('express');
 var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
+const cookieSession = require("cookie-session");
+const secret = "secretCuisine123";
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 
 var app = express();
+app.use(
+  cookieSession({
+    name: "session",
+    keys: [secret],
+    maxAge: 24 * 60 * 60 * 1000, // 24時間有効
+  })
+);
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
